@@ -4,7 +4,7 @@
 from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs
 
 datos = collect_data_files("mediapipe", includes=["**/*.tflite", "**/*.binarypb", "**/*.txt"])
-datos += [("LEEME.txt", "."), ("README.en.md", ".")]
+datos += [("LEEME.txt", "."), ("README.en.md", "."), ("LICENSE.md", ".")]
 binarios = collect_dynamic_libs("mediapipe") + collect_dynamic_libs("openvr") + collect_dynamic_libs("glfw")
 
 a = Analysis(
