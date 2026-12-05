@@ -36,12 +36,8 @@ AVISOS IMPORTANTES
 
 ARCHIVOS QUE CREA EN ESTA CARPETA
   ajustes.json (tus ajustes), diagnostico.txt (registro), calibracion_estereo.json y fondo_puntos.npz
-  (calibracion de las camaras y fondo medido). Puedes borrarlos para empezar de cero.
+  y fondo_pintado.npz
+  (calibracion de las camaras, fondo medido y fondo pintado). Puedes borrarlos para empezar de cero.
 
 --------------------------------------------------------------------------
-ENGLISH (short)
-  SteamVR overlay that shows your headset's front cameras anchored in the cockpit, so you can see your
-  real hands and wheel in sim racing. Start SteamVR, then VRRealHands.exe, put the headset on and press
-  "FIJAR IMAGEN AQUI" (pin image here). Close other apps that use the cameras (e.g. Rectus).
-  Safety: during first tests keep the wheel base off or your hands off the wheel. Unstable GPU overclocks
-  cause freezes when the headset cameras are in use. Log: diagnostico.txt.
+ENGLISH: see README.en.md (the app itself is also available in English).

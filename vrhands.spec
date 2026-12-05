@@ -4,7 +4,7 @@
 from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs
 
 datos = collect_data_files("mediapipe", includes=["**/*.tflite", "**/*.binarypb", "**/*.txt"])
-datos += [("LEEME.txt", ".")]
+datos += [("LEEME.txt", "."), ("README.en.md", ".")]
 binarios = collect_dynamic_libs("mediapipe") + collect_dynamic_libs("openvr") + collect_dynamic_libs("glfw")
 
 a = Analysis(
@@ -12,7 +12,7 @@ a = Analysis(
     pathex=[],
     binaries=binarios,
     datas=datos,
-    hiddenimports=["manos", "fondo", "fondo_aprende","gl3d", "gpu_imagen", "volante3d", "lector_volante", "scipy.optimize", "scipy.spatial",
+    hiddenimports=["idioma", "manos", "fondo", "fondo_aprende","gl3d", "gpu_imagen", "volante3d", "lector_volante", "scipy.optimize", "scipy.spatial",
                    "OpenGL.platform.win32", "OpenGL.arrays.numpymodule", "OpenGL.arrays.ctypesarrays"],
     excludes=["jax", "jaxlib", "pygame", "torch", "tensorflow", "IPython", "notebook", "pytest"],
     noarchive=False,

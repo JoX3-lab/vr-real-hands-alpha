@@ -11,6 +11,7 @@ import cv2
 
 import base as prueba
 from base import log, EXTR, F_EQ, CX, CY
+from idioma import tr
 
 class CamaraSuave(prueba.Camara):
     """Lectura de las camaras SIN avalancha de copias.
@@ -134,6 +135,7 @@ DEFECTO = dict(
     fondo_mp=True,           # quitar tambien el fondo medido en la imagen que se usa para BUSCAR las manos (menos fallos con la mesa iluminada)
     vol_modelo_corte=2.0,    # volante 3D: no dibujar lo que este mas de estos cm por detras del aro (base, anclaje). 20 = no recortar
     vol_modelo_mezcla=1.0,   # volante 3D: 0 = imagen de la camara, 1 = modelo; en medio = luz de la camara con el detalle del modelo
+    idioma="auto",           # idioma de la app: "auto" (el de Windows), "es" o "en"
     aro_grosor=4.0,          # ocultar fondo: grosor (cm) del aro que nunca se oculta
     fondo_franja=True,       # camara con recorte: ocultar el fondo solo por encima del centro del volante (mucho mas ligero)
     fondo_sin_deteccion=False,  # ... y sin detectar manos: se protegen solo porque tapan el fondo aprendido (lo mas ligero)
@@ -588,17 +590,17 @@ def dibujar_hud(out, aj, modo, aj_texto=None):
             cv2.circle(sub, (OW // 2, OH // 2), int(150 * f), (255, 255, 0, 255), 2)
             cv2.line(sub, (OW // 2 - int(20 * f), OH // 2), (OW // 2 + int(20 * f), OH // 2), (255, 255, 0, 255), 1)
             cv2.line(sub, (OW // 2, OH // 2 - int(20 * f)), (OW // 2, OH // 2 + int(20 * f)), (255, 255, 0, 255), 1)
-            texto(sub, 0, ["VR REAL HANDS - capa de camaras activa",
-                           "El circulo debe verse REDONDO (si no: teclas 1 / 2)",
-                           "Ctrl+Alt + flechas = mover   RePag/AvPag = tamano",
-                           "Ctrl+Alt + I J K L = mover recorte   Z X C V = tamano recorte",
-                           "D = FIJAR el volante aqui   T = mostrar/ocultar  G = guardar  R = reset  U = estereo/mono"], y=180)
+            texto(sub, 0, [tr("VR REAL HANDS - capa de camaras activa"),
+                           tr("El circulo debe verse REDONDO (si no: teclas 1 / 2)"),
+                           tr("Ctrl+Alt + flechas = mover   RePag/AvPag = tamano"),
+                           tr("Ctrl+Alt + I J K L = mover recorte   Z X C V = tamano recorte"),
+                           tr("D = FIJAR el volante aqui   T = mostrar/ocultar  G = guardar  R = reset  U = estereo/mono")], y=180)
         elif modo == "patron":
             cv2.rectangle(sub, (2, 2), (OW - 3, OH - 3), (255, 255, 0, 255), 2)
             r = int(120 * OW / 640.0)
             cv2.circle(sub, (OW // 2, OH // 2), r, (255, 255, 0, 255), 2)
             cv2.rectangle(sub, (OW // 2 - r, OH // 2 - r), (OW // 2 + r, OH // 2 + r), (255, 120, 0, 255), 2)
-            texto(sub, 0, ["PATRON DE PRUEBA", "Ajusta 'Proporcion' hasta que el circulo sea redondo", "y el cuadrado sea cuadrado"], y=100)
+            texto(sub, 0, [tr("PATRON DE PRUEBA"), tr("Ajusta 'Proporcion' hasta que el circulo sea redondo"), tr("y el cuadrado sea cuadrado")], y=100)
         elif modo == "ajuste":
             cx, cy, w, h = aj["crop_cx"], aj["crop_cy"], aj["crop_w"], aj["crop_h"]
             p0 = (int((cx - w / 2) * OW), int((cy - h / 2) * OH)); p1 = (int((cx + w / 2) * OW), int((cy + h / 2) * OH))
@@ -615,10 +617,10 @@ def dibujar_hud(out, aj, modo, aj_texto=None):
             texto(sub, 0, aj_texto, y=70)
 
 def resumen(aj):
-    return ["dist %.2f m   tamano x%.2f   pos %+.2f / %+.2f m" % (aj["dist"], aj["escala"], aj["ox"], aj["oy"]),
-            "recorte %d x %d %%  centro %d / %d   suave %d %%  %s" % (aj["crop_w"] * 100, aj["crop_h"] * 100, aj["crop_cx"] * 100, aj["crop_cy"] * 100, aj["suave"] * 100, aj["forma"]),
-            "opac %d %%   brillo x%.2f %s   contraste %s   aspecto %.2f" % (aj["opac"] * 100, aj["gain"], "AUTO" if aj["auto"] else "manual", "si" if aj["clahe"] else "no", aj["aspecto"]),
-            "modo: %s   ojos %s" % (["ESTEREO", "MONO izquierda", "MONO derecha"][aj["mono"]], "intercambiados" if aj["intercambiar"] else "normal")]
+    return [tr("dist %.2f m   tamano x%.2f   pos %+.2f / %+.2f m") % (aj["dist"], aj["escala"], aj["ox"], aj["oy"]),
+            tr("recorte %d x %d %%  centro %d / %d   suave %d %%  %s") % (aj["crop_w"] * 100, aj["crop_h"] * 100, aj["crop_cx"] * 100, aj["crop_cy"] * 100, aj["suave"] * 100, aj["forma"]),
+            tr("opac %d %%   brillo x%.2f %s   contraste %s   aspecto %.2f") % (aj["opac"] * 100, aj["gain"], "AUTO" if aj["auto"] else "manual", "si" if aj["clahe"] else "no", aj["aspecto"]),
+            tr("modo: %s   ojos %s") % (["ESTEREO", tr("MONO izquierda"), tr("MONO derecha")][aj["mono"]], "intercambiados" if aj["intercambiar"] else "normal")]
 
 # ---------------------------------------------------------------- teclas globales (Windows, sin necesidad de foco)
 try:
@@ -646,9 +648,9 @@ def texto_boton(bf):
     if not bf: return "ninguno"
     t = bf.get("tipo")
     if t == "tecla": return "tecla " + nombre_tecla(bf["vk"])
-    if t == "volante": return "boton %d de '%s'" % (bf["boton"] + 1, bf["nombre"])
-    if t == "cruceta": return "cruceta %d (%s) de '%s'" % (bf["hat"], bf["dir"], bf["nombre"])
-    return "boton %d del mando %d" % (bf["boton"] + 1, bf["id"])
+    if t == "volante": return tr("boton %d de '%s'") % (bf["boton"] + 1, bf["nombre"])
+    if t == "cruceta": return tr("cruceta %d (%s) de '%s'") % (bf["hat"], bf["dir"], bf["nombre"])
+    return tr("boton %d del mando %d") % (bf["boton"] + 1, bf["id"])
 
 class LectorVolante:
     """Lee el volante con pygame en un proceso aparte (lector_volante.py): ve hasta 128 botones y las crucetas.
@@ -1471,21 +1473,21 @@ class Panel:
         cab.create_rectangle(0, 66, 4000, 70, fill=V, outline="")
         cab.create_polygon(0, 0, 14, 0, 0, 66, fill=V, outline="")
         cab.create_text(30, 22, text="VR REAL HANDS", anchor="w", fill=V, font=("Segoe UI", 20, "bold italic"))
-        cab.create_text(32, 50, text="Tus manos y tu volante reales dentro del simulador", anchor="w", fill=TN, font=("Segoe UI", 9))
+        cab.create_text(32, 50, text=tr("Tus manos y tu volante reales dentro del simulador"), anchor="w", fill=TN, font=("Segoe UI", 9))
         self.rend_txt = tk.StringVar(value="")
         self._cab = cab; self._id_rend = cab.create_text(1240, 34, text="", anchor="e", fill=TX, font=("Consolas", 11, "bold"))
         cab.bind("<Configure>", lambda e: cab.coords(self._id_rend, e.width - 20, 34))
 
-        self.estado = tk.StringVar(value="Arrancando...")
+        self.estado = tk.StringVar(value=tr("Arrancando..."))
         tk.Label(self.root, textvariable=self.estado, bg=N, fg=V, anchor="w", font=("Segoe UI", 10, "bold"),
                  padx=16, pady=6).pack(fill="x")
 
         # ---- barra de abajo
         barra = tk.Frame(self.root, bg=N, padx=14, pady=10); barra.pack(side="bottom", fill="x")
-        ttk.Button(barra, text="GUARDAR AJUSTES", style="Verde.TButton", command=acciones["guardar"]).pack(side="left")
-        ttk.Button(barra, text="Restablecer", command=acciones["reset"]).pack(side="left", padx=8)
-        ttk.Button(barra, text="Salir", command=acciones["salir"]).pack(side="right")
-        tk.Label(barra, text="Ctrl+Alt + flechas / RePag / AvPag tambien mueven la imagen dentro del juego",
+        ttk.Button(barra, text=tr("GUARDAR AJUSTES"), style="Verde.TButton", command=acciones["guardar"]).pack(side="left")
+        ttk.Button(barra, text=tr("Restablecer"), command=acciones["reset"]).pack(side="left", padx=8)
+        ttk.Button(barra, text=tr("Salir"), command=acciones["salir"]).pack(side="right")
+        tk.Label(barra, text=tr("Ctrl+Alt + flechas / RePag / AvPag tambien mueven la imagen dentro del juego"),
                  bg=N, fg=TN, font=("Segoe UI", 8)).pack(side="right", padx=16)
 
         # cuerpo con barra de desplazamiento: si la pantalla es baja, nada queda escondido por abajo
@@ -1552,116 +1554,117 @@ class Panel:
             self.radios[clave] = (var, tipo)
 
         # ======== columna 1: modo, fijar y boton, posicion
-        g = seccion(0, "Modo")
+        g = seccion(0, tr("Modo"))
         var = tk.StringVar(value=self.aj["modo"]); self.radios["modo"] = (var, str)
-        for v, t, d in (("normal", "CAMARA CON RECORTE", "La imagen de las camaras dentro de la zona del recorte."),
-                        ("manos", "CAMARAS Y VOLANTE", "Solo tus manos, antebrazos y el volante. Calibra el volante una vez.")):
+        for v, t, d in (("normal", tr("CAMARA CON RECORTE"), tr("La imagen de las camaras dentro de la zona del recorte.")),
+                        ("manos", tr("CAMARAS Y VOLANTE"), tr("Solo tus manos, antebrazos y el volante. Calibra el volante una vez."))):
             tk.Radiobutton(g, text=t, value=v, variable=var, indicatoron=0, bg=C, fg=TX, selectcolor=self.VERDE_OSC,
                            activebackground=self.LINEA, activeforeground=TX, relief="flat", bd=0, pady=7,
                            font=("Segoe UI", 10, "bold"), command=lambda x=var: self.aj.__setitem__("modo", x.get())).pack(fill="x", pady=(4, 0))
             nota(g, d)
-        g = seccion(0, "Fijar y volante")
+        g = seccion(0, tr("Fijar y volante"))
         fila = tk.Frame(g, bg=P); fila.pack(fill="x", pady=(0, 4))
-        ttk.Button(fila, text="FIJAR IMAGEN AQUI", style="Verde.TButton", command=acciones["fijar"]).pack(side="left")
-        ttk.Button(fila, text="Calibrar volante con las gafas", command=acciones["cal_gafas"]).pack(side="left", padx=8)
+        ttk.Button(fila, text=tr("FIJAR IMAGEN AQUI"), style="Verde.TButton", command=acciones["fijar"]).pack(side="left")
+        ttk.Button(fila, text=tr("Calibrar volante con las gafas"), command=acciones["cal_gafas"]).pack(side="left", padx=8)
         fila = tk.Frame(g, bg=P); fila.pack(fill="x", pady=2)
-        tk.Label(fila, text="Boton:", bg=P, fg=TX, font=("Segoe UI", 9)).pack(side="left")
+        tk.Label(fila, text=tr("Boton:"), bg=P, fg=TX, font=("Segoe UI", 9)).pack(side="left")
         self.boton_txt = tk.StringVar(value=texto_boton(self.aj.get("boton_fijar")))
         tk.Label(fila, textvariable=self.boton_txt, bg=P, fg=V, font=("Segoe UI", 9, "bold")).pack(side="left", padx=6)
-        ttk.Button(fila, text="Quitar", command=acciones["quitar_boton"]).pack(side="right")
-        ttk.Button(fila, text="Asignar...", command=acciones["asignar"]).pack(side="right", padx=6)
-        nota(g, "Usa el boton de centrar la vista del juego: cada pulsacion fija la imagen. 'Calibrar volante con las gafas': "
+        ttk.Button(fila, text=tr("Quitar"), command=acciones["quitar_boton"]).pack(side="right")
+        ttk.Button(fila, text=tr("Asignar..."), command=acciones["asignar"]).pack(side="right", padx=6)
+        nota(g, tr("Usa el boton de centrar la vista del juego: cada pulsacion fija la imagen. 'Calibrar volante con las gafas': "
                 "con el volante RECTO (sin girarlo), lleva las gafas y apoya la muesca de la nariz en el aro en 3 sitios: arriba (12), izquierda (9) y derecha (3). "
-                "Pitido corto = punto tomado; dos pitidos = terminado. Mide tambien la inclinacion y el tamano del aro.")
-        casilla(g, "Mostrar la imagen en el visor", "visible")
-        g = seccion(0, "Posicion")
-        deslizador(g, "Izquierda / derecha (m)", "ox", -0.6, 0.6, 0.005)
-        deslizador(g, "Abajo / arriba (m)", "oy", -0.6, 0.6, 0.005)
-        deslizador(g, "Tamano", "escala", 0.3, 3.0, 0.01)
-        deslizador(g, "Distancia (m)", "dist", 0.25, 1.5, 0.01)
-        deslizador(g, "Proporcion", "aspecto", 0.2, 4.0, 0.01)
-        casilla(g, "Patron de prueba (circulo y cuadrado)", "patron")
+                "Pitido corto = punto tomado; dos pitidos = terminado. Mide tambien la inclinacion y el tamano del aro."))
+        casilla(g, tr("Mostrar la imagen en el visor"), "visible")
+        g = seccion(0, tr("Posicion"))
+        deslizador(g, tr("Izquierda / derecha (m)"), "ox", -0.6, 0.6, 0.005)
+        deslizador(g, tr("Abajo / arriba (m)"), "oy", -0.6, 0.6, 0.005)
+        deslizador(g, tr("Tamano"), "escala", 0.3, 3.0, 0.01)
+        deslizador(g, tr("Distancia (m)"), "dist", 0.25, 1.5, 0.01)
+        deslizador(g, tr("Proporcion"), "aspecto", 0.2, 4.0, 0.01)
+        casilla(g, tr("Patron de prueba (circulo y cuadrado)"), "patron")
 
         # ======== columna 2: recorte e imagen
-        g = seccion(1, "Recorte")
-        opciones(g, "Forma", "forma", (("elipse", "Elipse"), ("rectangulo", "Rectangulo"), ("dibujada", "Dibujada")))
-        deslizador(g, "Centro izquierda / derecha", "crop_cx", 0.0, 1.0, 0.01)
-        deslizador(g, "Centro arriba / abajo", "crop_cy", 0.0, 1.0, 0.01)
-        deslizador(g, "Ancho", "crop_w", 0.05, 1.2, 0.01)
-        deslizador(g, "Alto", "crop_h", 0.05, 1.2, 0.01)
-        deslizador(g, "Suavizado del borde", "suave", 0.02, 1.0, 0.01)
+        g = seccion(1, tr("Recorte"))
+        opciones(g, tr("Forma"), "forma", (("elipse", tr("Elipse")), ("rectangulo", tr("Rectangulo")), ("dibujada", tr("Dibujada"))))
+        deslizador(g, tr("Centro izquierda / derecha"), "crop_cx", 0.0, 1.0, 0.01)
+        deslizador(g, tr("Centro arriba / abajo"), "crop_cy", 0.0, 1.0, 0.01)
+        deslizador(g, tr("Ancho"), "crop_w", 0.05, 1.2, 0.01)
+        deslizador(g, tr("Alto"), "crop_h", 0.05, 1.2, 0.01)
+        deslizador(g, tr("Suavizado del borde"), "suave", 0.02, 1.0, 0.01)
         fila = tk.Frame(g, bg=P); fila.pack(fill="x", pady=(4, 0))
-        ttk.Button(fila, text="Dibujar recorte...", command=acciones["dibujar"]).pack(side="left")
-        ttk.Button(fila, text="Borrar dibujo", command=acciones["borrar_dibujo"]).pack(side="left", padx=8)
-        casilla(g, "Suavizar el dibujo (curva natural)", "suavizar_dibujo")
-        casilla(g, "Camaras y volante: nada fuera de esta zona", "limitar_zona")
-        g = seccion(1, "Imagen")
-        deslizador(g, "Opacidad", "opac", 0.05, 1.0, 0.01)
-        deslizador(g, "Brillo automatico: nivel", "brillo_obj", 30, 160, 1)
-        deslizador(g, "Brillo manual", "gain", 0.2, 6.0, 0.05)
-        deslizador(g, "Nitidez", "nitidez", 0.0, 2.0, 0.05)
-        deslizador(g, "Blancos (menos: no deslumbra)", "blancos", 0.55, 1.0, 0.01)
-        deslizador(g, "Tono de piel en lo claro", "tono_piel", 0.0, 2.0, 0.05)
-        deslizador(g, "Limpieza de grano", "ruido", 0.0, 0.85, 0.05)
+        ttk.Button(fila, text=tr("Dibujar recorte..."), command=acciones["dibujar"]).pack(side="left")
+        ttk.Button(fila, text=tr("Borrar dibujo"), command=acciones["borrar_dibujo"]).pack(side="left", padx=8)
+        casilla(g, tr("Suavizar el dibujo (curva natural)"), "suavizar_dibujo")
+        casilla(g, tr("Camaras y volante: nada fuera de esta zona"), "limitar_zona")
+        g = seccion(1, tr("Imagen"))
+        deslizador(g, tr("Opacidad"), "opac", 0.05, 1.0, 0.01)
+        deslizador(g, tr("Brillo automatico: nivel"), "brillo_obj", 30, 160, 1)
+        deslizador(g, tr("Brillo manual"), "gain", 0.2, 6.0, 0.05)
+        deslizador(g, tr("Nitidez"), "nitidez", 0.0, 2.0, 0.05)
+        deslizador(g, tr("Blancos (menos: no deslumbra)"), "blancos", 0.55, 1.0, 0.01)
+        deslizador(g, tr("Tono de piel en lo claro"), "tono_piel", 0.0, 2.0, 0.05)
+        deslizador(g, tr("Limpieza de grano"), "ruido", 0.0, 0.85, 0.05)
         fila = tk.Frame(g, bg=P); fila.pack(fill="x")
-        for clave, t in (("auto", "Brillo automatico"), ("clahe", "Contraste local")):
+        for clave, t in (("auto", tr("Brillo automatico")), ("clahe", tr("Contraste local"))):
             var = tk.BooleanVar(value=bool(self.aj[clave]))
             ttk.Checkbutton(fila, text=t, variable=var, style="Verde.TCheckbutton",
                             command=lambda k=clave, v=var: self.aj.__setitem__(k, v.get())).pack(side="left", padx=(0, 14))
             self.vars[clave] = var
-        opciones(g, "Resolucion (al reabrir)", "resolucion", ((1.0, "Normal"), (1.5, "Alta"), (2.0, "Muy alta")), float)
-        casilla(g, "Procesar la imagen con la tarjeta grafica (menos procesador)", "gpu")
+        opciones(g, tr("Resolucion (al reabrir)"), "resolucion", ((1.0, tr("Normal")), (1.5, tr("Alta")), (2.0, tr("Muy alta"))), float)
+        casilla(g, tr("Procesar la imagen con la tarjeta grafica (menos procesador)"), "gpu")
 
         # ======== columna 3: volante y avanzado
-        g = seccion(2, "Volante  (modo camaras y volante)")
+        g = seccion(2, tr("Volante  (modo camaras y volante)"))
         fila = tk.Frame(g, bg=P); fila.pack(fill="x", pady=(0, 4))
-        ttk.Button(fila, text="Calibrar con las gafas (3 puntos)", command=acciones["cal_gafas"]).pack(side="left")
-        ttk.Button(fila, text="Solo arriba (1 punto)", command=acciones["cal_gafas1"]).pack(side="left", padx=8)
-        deslizador(g, "Diametro del aro (cm)", "vol_diam", 20, 40, 0.5)
-        deslizador(g, "Giro de tope a tope (grados)", "vol_grados", 180, 1080, 10)
-        deslizador(g, "Inclinacion (+ = vertical)", "vol_incl", -30, 30, 1)
-        deslizador(g, "Mas cerca / lejos (cm)", "vol_adelante", -10, 10, 0.5)
-        deslizador(g, "Mas abajo / arriba (cm)", "vol_altura", -10, 10, 0.5)
-        casilla(g, "Invertir el sentido de giro", "vol_invertir")
-        casilla(g, "Ocultar lo que este detras del volante (los dos modos)", "ocultar_fondo")
-        casilla(g, "Ocultar solo por encima del centro del aro (mas ligero)", "fondo_franja")
-        casilla(g, "Ocultar sin detectar manos (lo mas ligero)", "fondo_sin_deteccion")
-        deslizador(g, "Se ve hasta (cm tras el aro)", "fondo_cm", 0, 40, 1)
-        casilla(g, "Quitar el fondo tambien al buscar las manos", "fondo_mp")
-        casilla(g, "El fondo aprende solo (mejora con el tiempo)", "fondo_aprender")
-        casilla(g, "Mano entera: comparar con como se ve el fondo", "fondo_aspecto")
+        ttk.Button(fila, text=tr("Calibrar con las gafas (3 puntos)"), command=acciones["cal_gafas"]).pack(side="left")
+        ttk.Button(fila, text=tr("Solo arriba (1 punto)"), command=acciones["cal_gafas1"]).pack(side="left", padx=8)
+        deslizador(g, tr("Diametro del aro (cm)"), "vol_diam", 20, 40, 0.5)
+        deslizador(g, tr("Giro de tope a tope (grados)"), "vol_grados", 180, 1080, 10)
+        deslizador(g, tr("Inclinacion (+ = vertical)"), "vol_incl", -30, 30, 1)
+        deslizador(g, tr("Mas cerca / lejos (cm)"), "vol_adelante", -10, 10, 0.5)
+        deslizador(g, tr("Mas abajo / arriba (cm)"), "vol_altura", -10, 10, 0.5)
+        casilla(g, tr("Invertir el sentido de giro"), "vol_invertir")
+        casilla(g, tr("Ocultar lo que este detras del volante (los dos modos)"), "ocultar_fondo")
+        casilla(g, tr("Ocultar solo por encima del centro del aro (mas ligero)"), "fondo_franja")
+        casilla(g, tr("Ocultar sin detectar manos (lo mas ligero)"), "fondo_sin_deteccion")
+        deslizador(g, tr("Se ve hasta (cm tras el aro)"), "fondo_cm", 0, 40, 1)
+        casilla(g, tr("Quitar el fondo tambien al buscar las manos"), "fondo_mp")
+        casilla(g, tr("El fondo aprende solo (mejora con el tiempo)"), "fondo_aprender")
+        casilla(g, tr("Mano entera: comparar con como se ve el fondo"), "fondo_aspecto")
         fila = tk.Frame(g, bg=P); fila.pack(fill="x", pady=(2, 0))
-        ttk.Button(fila, text="Escaneo guiado del fondo (recomendado)", command=acciones["escaneo"]).pack(side="left")
-        ttk.Button(fila, text="Medir rapido", command=acciones["fondo"]).pack(side="left", padx=8)
+        ttk.Button(fila, text=tr("Escaneo guiado del fondo (recomendado)"), command=acciones["escaneo"]).pack(side="left")
+        ttk.Button(fila, text=tr("Medir rapido"), command=acciones["fondo"]).pack(side="left", padx=8)
         fila = tk.Frame(g, bg=P); fila.pack(fill="x", pady=(4, 0))
-        ttk.Button(fila, text="Pintar lo que se queda (pincel)", command=acciones["pintar"]).pack(side="left")
-        opciones(g, "Deteccion de manos", "deteccion", (("normal", "Normal"), ("ligera", "Ligera (PC justo)")), str)
-        casilla(g, "Guardar capturas para analizar (diagnostico)", "capturas_diag")
-        g = seccion(2, "Volante 3D escaneado")
-        casilla(g, "Usar mi volante 3D en lugar de la imagen del volante", "vol_modelo")
+        ttk.Button(fila, text=tr("Pintar lo que se queda (pincel)"), command=acciones["pintar"]).pack(side="left")
+        opciones(g, tr("Deteccion de manos"), "deteccion", (("normal", tr("Normal")), ("ligera", tr("Ligera (PC justo)"))), str)
+        casilla(g, tr("Guardar capturas para analizar (diagnostico)"), "capturas_diag")
+        g = seccion(2, tr("Volante 3D escaneado"))
+        casilla(g, tr("Usar mi volante 3D en lugar de la imagen del volante"), "vol_modelo")
         fila = tk.Frame(g, bg=P); fila.pack(fill="x", pady=2)
-        ttk.Button(fila, text="Elegir modelo (.glb)...", command=acciones["modelo"]).pack(side="left")
+        ttk.Button(fila, text=tr("Elegir modelo (.glb)..."), command=acciones["modelo"]).pack(side="left")
         self.modelo_txt = tk.StringVar(value="")
         tk.Label(fila, textvariable=self.modelo_txt, bg=P, fg=V, font=("Segoe UI", 9, "bold")).pack(side="left", padx=8)
-        deslizador(g, "Tamano del modelo", "vol_modelo_escala", 0.6, 1.6, 0.01)
-        deslizador(g, "Brillo del modelo", "vol_modelo_brillo", 0.3, 5.0, 0.05)
-        deslizador(g, "Camara <-> modelo", "vol_modelo_mezcla", 0.0, 1.0, 0.05)
-        deslizador(g, "Quitar por detras del aro (cm)", "vol_modelo_corte", 0.0, 20.0, 0.5)
-        deslizador(g, "Girar el modelo (grados)", "vol_modelo_giro", -180, 180, 1)
-        casilla(g, "Darle la vuelta (si se ve la parte de atras)", "vol_modelo_voltear")
-        nota(g, "Camara <-> modelo: 0 = la imagen de la camara, 1 = el modelo, 0,5 = el modelo con la luz y las sombras de la camara. "
+        deslizador(g, tr("Tamano del modelo"), "vol_modelo_escala", 0.6, 1.6, 0.01)
+        deslizador(g, tr("Brillo del modelo"), "vol_modelo_brillo", 0.3, 5.0, 0.05)
+        deslizador(g, tr("Camara <-> modelo"), "vol_modelo_mezcla", 0.0, 1.0, 0.05)
+        deslizador(g, tr("Quitar por detras del aro (cm)"), "vol_modelo_corte", 0.0, 20.0, 0.5)
+        deslizador(g, tr("Girar el modelo (grados)"), "vol_modelo_giro", -180, 180, 1)
+        casilla(g, tr("Darle la vuelta (si se ve la parte de atras)"), "vol_modelo_voltear")
+        nota(g, tr("Camara <-> modelo: 0 = la imagen de la camara, 1 = el modelo, 0,5 = el modelo con la luz y las sombras de la camara. "
                 "Necesita el volante calibrado. Las manos de la camara se ven por encima del modelo, que gira con tu volante. "
-                "Coloca el modelo con 'Mas cerca / lejos' y 'Mas abajo / arriba' de la seccion Volante.")
-        g = seccion(1, "Avanzado")
-        deslizador(g, "Retraso de la camara (ms)", "retraso", 0, 200, 1)
-        casilla(g, "Medir el retraso automaticamente", "retraso_auto")
-        deslizador(g, "Imagenes por segundo", "fps_envio", 3, 30, 1)
-        casilla(g, "Imagen fija en el cockpit (si no, pegada a las gafas)", "anclado")
-        casilla(g, "Completar los bordes con la otra camara", "rellenar")
-        casilla(g, "Fundido suave entre imagenes (mas fluido)", "fundido")
-        casilla(g, "Voltear en vertical (si sale boca abajo)", "voltear")
-        casilla(g, "Intercambiar ojo izquierdo y derecho", "intercambiar")
-        opciones(g, "Camaras", "mono", ((0, "Las dos"), (1, "Izquierda"), (2, "Derecha")), int)
+                "Coloca el modelo con 'Mas cerca / lejos' y 'Mas abajo / arriba' de la seccion Volante."))
+        g = seccion(1, tr("Avanzado"))
+        deslizador(g, tr("Retraso de la camara (ms)"), "retraso", 0, 200, 1)
+        casilla(g, tr("Medir el retraso automaticamente"), "retraso_auto")
+        deslizador(g, tr("Imagenes por segundo"), "fps_envio", 3, 30, 1)
+        casilla(g, tr("Imagen fija en el cockpit (si no, pegada a las gafas)"), "anclado")
+        casilla(g, tr("Completar los bordes con la otra camara"), "rellenar")
+        casilla(g, tr("Fundido suave entre imagenes (mas fluido)"), "fundido")
+        casilla(g, tr("Voltear en vertical (si sale boca abajo)"), "voltear")
+        casilla(g, tr("Intercambiar ojo izquierdo y derecho"), "intercambiar")
+        opciones(g, "Idioma / Language", "idioma", (("auto", "Auto"), ("es", "Espanol"), ("en", "English")))
+        opciones(g, tr("Camaras"), "mono", ((0, tr("Las dos")), (1, tr("Izquierda")), (2, tr("Derecha"))), int)
 
         self._nombre_modelo()
         self.root.protocol("WM_DELETE_WINDOW", acciones["salir"])
@@ -1710,7 +1713,7 @@ class Panel:
             self.aj[clave] = v
 
     def rendimiento(self, fps, ms, fallos):
-        t = "%.0f FPS   %.0f ms" % (fps, ms) + ("   %d fallos" % fallos if fallos else "")
+        t = tr("%.0f FPS   %.0f ms") % (fps, ms) + (tr("   %d fallos") % fallos if fallos else "")
         try:
             self._cab.itemconfigure(self._id_rend, text=t)
         except Exception:
@@ -1736,7 +1739,7 @@ class Panel:
     def _nombre_modelo(self):
         import os as _os
         r = self.aj.get("vol_modelo_ruta") or ""
-        self.modelo_txt.set(_os.path.basename(r)[:34] if r else "(el .glb que haya en la carpeta)")
+        self.modelo_txt.set(_os.path.basename(r)[:34] if r else tr("(el .glb que haya en la carpeta)"))
 
 
 class App:
@@ -1767,14 +1770,14 @@ class App:
         self.panel = None
         try:
             self.panel = Panel(self.aj, dict(asignar=self.asignar_boton, quitar_boton=self.quitar_boton, dibujar=self.dibujar_recorte, borrar_dibujo=self.borrar_dibujo, fijar=self.pedir, guardar=self.guardar, reset=self.reset, salir=self.salir, modelo=self.elegir_modelo, cal_gafas=self.pedir_cal_gafas, cal_gafas1=self.pedir_cal_gafas1, fondo=self.medir_fondo, escaneo=self.escaneo_fondo, pintar=self.pintar_fondo))
-            self.panel.estado.set("Listo. Ponte las gafas y pulsa 'Fijar la imagen aqui' (o tu boton) para colocar la imagen.")
+            self.panel.estado.set(tr("Listo. Ponte las gafas y pulsa 'Fijar la imagen aqui' (o tu boton) para colocar la imagen."))
         except Exception as e:
             log("No se pudo abrir la ventana de controles (solo funcionaran las teclas):", repr(e))
 
     def asignar_boton(self):
         self.asignando = dict(hasta=time.time() + 12, base=self.boton.instantanea())
         log("Asignacion de boton: pulsa ahora el boton del volante o una tecla (12 s).")
-        if self.panel: self.panel.estado.set("PULSA AHORA el boton del volante (o una tecla) durante 12 s...")
+        if self.panel: self.panel.estado.set(tr("PULSA AHORA el boton del volante (o una tecla) durante 12 s..."))
 
     def quitar_boton(self):
         self.aj["boton_fijar"] = None; self.asignando = None
@@ -1808,15 +1811,15 @@ class App:
     # ---------------- calibracion del volante apoyando las gafas en el aro (sin detectar manos)
     GAFAS_ABAJO = 0.045      # m: del centro de las gafas (entre los ojos) a la parte de abajo, donde va la nariz
     GAFAS_DELANTE = 0.030    # m: y hacia delante
-    PASOS_GAFAS = ["Volante RECTO y sin girarlo; mueves solo las gafas. ARRIBA del aro (las 12): gafas encima, mirando hacia delante, con la muesca de la nariz tocando el aro",
-                   "LADO IZQUIERDO del aro (las 9), por fuera: gira las gafas y apoya la MISMA muesca de la nariz contra el aro",
-                   "LADO DERECHO del aro (las 3), por fuera: igual, la muesca de la nariz contra el aro"]
+    PASOS_GAFAS = [tr("Volante RECTO y sin girarlo; mueves solo las gafas. ARRIBA del aro (las 12): gafas encima, mirando hacia delante, con la muesca de la nariz tocando el aro"),
+                   tr("LADO IZQUIERDO del aro (las 9), por fuera: gira las gafas y apoya la MISMA muesca de la nariz contra el aro"),
+                   tr("LADO DERECHO del aro (las 3), por fuera: igual, la muesca de la nariz contra el aro")]
 
     def pedir_cal_gafas(self, espera=8.0, puntos=3):
         """Calibracion apoyando las gafas en el aro. 1 punto (arriba): centro y direccion. 3 puntos (12, 9 y 3):
         ademas la inclinacion real del volante y su tamano."""
         if self.H_fix is None:
-            if self.panel: self.panel.estado.set("Primero fija la imagen (boton FIJAR) con las gafas puestas.")
+            if self.panel: self.panel.estado.set(tr("Primero fija la imagen (boton FIJAR) con las gafas puestas."))
             return
         ahora = time.time()
         self.cal_gafas = {"puntos": puntos, "fase": 0, "ini": ahora + espera, "fin": ahora + espera + 25.0, "poses": [], "capt": []}
@@ -1835,10 +1838,10 @@ class App:
         if not c:
             return
         paso = self.PASOS_GAFAS[c["fase"]]
-        cab = ("Punto %d de %d: " % (c["fase"] + 1, c["puntos"])) if c["puntos"] > 1 else ""
+        cab = (tr("Punto %d de %d: ") % (c["fase"] + 1, c["puntos"])) if c["puntos"] > 1 else ""
         if ahora < c["ini"]:
             if self.panel:
-                self.panel.estado.set("%sEn %.0f s: %s. Y no las muevas." % (cab, c["ini"] - ahora + 0.5, paso))
+                self.panel.estado.set(tr("%sEn %.0f s: %s. Y no las muevas.") % (cab, c["ini"] - ahora + 0.5, paso))
             return
         H = self.anc._sistema()
         if H is not None:
@@ -1870,14 +1873,14 @@ class App:
                 log("Calibracion con las gafas: punto %d tomado." % len(c["capt"]))
             return
         if self.panel:
-            self.panel.estado.set("%s%s. Dejalas quietas..." % (cab, paso))
+            self.panel.estado.set(tr("%s%s. Dejalas quietas...") % (cab, paso))
         if ahora > c["fin"]:
             self.cal_gafas = None
             n = len(c["poses"])
             log("Calibracion con las gafas: no se pudo en el punto %d (%d posiciones)." % (c["fase"] + 1, n))
             if self.panel:
-                self.panel.estado.set("No se pudo: " + ("las gafas no se quedaron quietas. Prueba otra vez." if n > 20 else
-                                      "SteamVR no da la posicion con las gafas quitadas (tapa el sensor de proximidad con un dedo o cinta)."))
+                self.panel.estado.set(tr("No se pudo: ") + (tr("las gafas no se quedaron quietas. Prueba otra vez.") if n > 20 else
+                                      tr("SteamVR no da la posicion con las gafas quitadas (tapa el sensor de proximidad con un dedo o cinta).")))
             _pitido(400, 400)
 
     def _volante_desde_3_puntos(self, pts, angulos=None, H12=None):
@@ -1887,17 +1890,17 @@ class App:
             giro = np.degrees(max(angulos) - min(angulos))
             log("Calibracion con las gafas: giro del volante entre los puntos %.0f grados." % giro)
             if giro > 15.0:
-                self._fallo_cal("has girado el volante %.0f grados durante la calibracion. Dejalo RECTO y lleva las gafas "
-                                "a cada punto (arriba, izquierda y derecha). Repite la calibracion." % giro); return
+                self._fallo_cal(tr("has girado el volante %.0f grados durante la calibracion. Dejalo RECTO y lleva las gafas "
+                                "a cada punto (arriba, izquierda y derecha). Repite la calibracion.") % giro); return
         p12, p9, p3 = [np.asarray(p, float) for p in pts]
         a = p9 - p12; b = p3 - p12; axb = np.cross(a, b)
         den = 2.0 * float(axb @ axb)
         if den < 1e-8:
-            self._fallo_cal("los tres puntos estan en linea. Repite la calibracion."); return
+            self._fallo_cal(tr("los tres puntos estan en linea. Repite la calibracion.")); return
         C = p12 + (np.cross(axb, a) * float(b @ b) + np.cross(b, axb) * float(a @ a)) / den
         R = float(np.linalg.norm(p12 - C))
         if not (0.09 < R < 0.22):
-            self._fallo_cal("los puntos no encajan con un aro (radio %.0f cm). Repite la calibracion." % (100 * R)); return
+            self._fallo_cal(tr("los puntos no encajan con un aro (radio %.0f cm). Repite la calibracion.") % (100 * R)); return
         n = axb / np.linalg.norm(axb)
         # el aro mira hacia el piloto. Se sabe por las gafas en el punto de arriba (miraban hacia delante: su parte de
         # atras da al piloto), NO por la cabeza al fijar: si se fijo con las gafas quitadas (en la mesa) salia al reves
@@ -1918,13 +1921,13 @@ class App:
         log("Volante calibrado con 3 puntos: centro %s, diametro %.1f cm, inclinacion %.0f grados. Pulsa Guardar ajustes."
             % (np.round(C, 3).tolist(), aj["vol_diam"], incl))
         if self.panel:
-            self.panel.estado.set("Volante calibrado: diametro %.1f cm, inclinacion %.0f grados. Ponte las gafas y pulsa 'Guardar ajustes'."
+            self.panel.estado.set(tr("Volante calibrado: diametro %.1f cm, inclinacion %.0f grados. Ponte las gafas y pulsa 'Guardar ajustes'.")
                                   % (aj["vol_diam"], incl))
             self.panel.refrescar()
 
     def _fallo_cal(self, motivo):
         log("Calibracion con las gafas: " + motivo)
-        if self.panel: self.panel.estado.set("No se pudo: " + motivo)
+        if self.panel: self.panel.estado.set(tr("No se pudo: ") + motivo)
         _pitido(400, 400)
 
     def _volante_desde_gafas(self, H):
@@ -1945,8 +1948,8 @@ class App:
             aj["vol_centro"] = round(float(v_eje), 5)
         log("Volante calibrado con las gafas en el aro: centro %s (mundo). Pulsa Guardar ajustes." % np.round(C, 3).tolist())
         if self.panel:
-            self.panel.estado.set("Volante calibrado con las gafas. Ponte las gafas y pulsa 'Guardar ajustes'. "
-                                  "Si no coincide del todo, ajusta 'Mas cerca / lejos' y 'Mas abajo / arriba'.")
+            self.panel.estado.set(tr("Volante calibrado con las gafas. Ponte las gafas y pulsa 'Guardar ajustes'. "
+                                  "Si no coincide del todo, ajusta 'Mas cerca / lejos' y 'Mas abajo / arriba'."))
             self.panel.refrescar()
 
     def _angulo_volante(self, aj):
@@ -2020,11 +2023,11 @@ class App:
             self.vol3d_usado = tuple(aj["vol3d"])
             log("Volante: la posicion guardada estaba del reves (mirando a la pantalla). Corregido (a %.0f cm de la cabeza). "
                 "Pulsa 'Guardar ajustes'." % (d * 100))
-            if self.panel: self.panel.estado.set("El volante guardado estaba del reves: corregido. Pulsa 'Guardar ajustes'.")
+            if self.panel: self.panel.estado.set(tr("El volante guardado estaba del reves: corregido. Pulsa 'Guardar ajustes'."))
             return V
         log("Volante: la posicion guardada no encaja (a %.0f cm de la cabeza o mirando al otro lado; se ha movido la sala de SteamVR?). "
             "Uso la de la cabeza al fijar: calibra otra vez." % (d * 100))
-        if self.panel: self.panel.estado.set("El volante guardado no encaja con donde estas: calibralo otra vez con las gafas.")
+        if self.panel: self.panel.estado.set(tr("El volante guardado no encaja con donde estas: calibralo otra vez con las gafas."))
         return rel
 
     def _volante_mundo(self, aj):
@@ -2047,8 +2050,8 @@ class App:
     FICHERO_FONDO = os.path.join(AQUI, "fondo_puntos.npz")
     MEDIDAS_FONDO = 8
     # escaneo guiado: varias posiciones de la cabeza (asi se ve el fondo desde varios sitios: menos huecos y menos errores)
-    PASOS_ESCANEO = ["Mira al centro del volante", "Mueve la cabeza a la IZQUIERDA (unos 10 cm)",
-                     "Ahora a la DERECHA (unos 10 cm)", "Ahora sube un poco la cabeza", "Ahora acercate un poco al volante"]
+    PASOS_ESCANEO = [tr("Mira al centro del volante"), tr("Mueve la cabeza a la IZQUIERDA (unos 10 cm)"),
+                     tr("Ahora a la DERECHA (unos 10 cm)"), tr("Ahora sube un poco la cabeza"), tr("Ahora acercate un poco al volante")]
     MEDIDAS_PASO = 4
 
     def _objetivo_medidas(self):
@@ -2089,13 +2092,13 @@ class App:
             if self.panel: self.panel.refrescar()
         if not self.aj.get("vol3d"):
             log("Fondo: no se puede medir sin el volante calibrado.")
-            if self.panel: self.panel.estado.set("Para medir el fondo, primero calibra el volante con las gafas.")
+            if self.panel: self.panel.estado.set(tr("Para medir el fondo, primero calibra el volante con las gafas."))
             return False
         self.fondo_local = None; self.fondo_medidas = []; self.fondo_no_cargar = True; self.fondo_mundo = None
         self.mapa_fondo = None; self.calc_aprende = None                # empieza a aprender de cero
         self.fondo_asp_local = None; self.fondo_asp = None
         log("Fondo: se volvera a medir (y a aprender de cero).")
-        if self.panel: self.panel.estado.set("Midiendo el fondo: quita las manos del volante unos segundos y mira al volante.")
+        if self.panel: self.panel.estado.set(tr("Midiendo el fondo: quita las manos del volante unos segundos y mira al volante."))
         return True
 
     def _fondo(self, frame, aj, H_img):
@@ -2141,7 +2144,7 @@ class App:
             P.alimentar(frame)
             if self.panel and time.time() - getattr(self, "t_aviso_fondo", 0) > 2:
                 self.t_aviso_fondo = time.time()
-                self.panel.estado.set("Ocultar el fondo: preparando las camaras. Mira unos segundos el escritorio o las pantallas.")
+                self.panel.estado.set(tr("Ocultar el fondo: preparando las camaras. Mira unos segundos el escritorio o las pantallas."))
             return False
         if getattr(self, "mapa_fondo", None) is None:
             from fondo_aprende import MapaFondo
@@ -2179,10 +2182,10 @@ class App:
             self.t_aviso_fondo = time.time()
             e = getattr(self, "escaneo", None)
             if e:
-                self.panel.estado.set("Escaneo del fondo, paso %d de %d: %s. Manos fuera del volante."
+                self.panel.estado.set(tr("Escaneo del fondo, paso %d de %d: %s. Manos fuera del volante.")
                                       % (e["paso"] + 1, len(self.PASOS_ESCANEO), self.PASOS_ESCANEO[e["paso"]]))
             else:
-                self.panel.estado.set("Midiendo el fondo (%d de %d): quita las manos del volante y MIRA AL VOLANTE..."
+                self.panel.estado.set(tr("Midiendo el fondo (%d de %d): quita las manos del volante y MIRA AL VOLANTE...")
                                       % (len(self.fondo_medidas), self.MEDIDAS_FONDO))
         return False
 
@@ -2262,7 +2265,7 @@ class App:
                 self.fondo_V = None; self._salto_prev = None; self.n_saltos = getattr(self, "n_saltos", 0) + 1
                 log("Seguimiento: el mundo de SteamVR se ha movido %.0f cm y %.1f grados (salto de las gafas). Volante y fondo "
                     "recolocados solos (el fondo encajaba a %.1f cm, ahora a %.1f cm)." % (salto * 100, ang, d0 * 100, d1 * 100))
-                if self.panel: self.panel.estado.set("Las gafas han dado un salto de seguimiento: volante y fondo recolocados solos.")
+                if self.panel: self.panel.estado.set(tr("Las gafas han dado un salto de seguimiento: volante y fondo recolocados solos."))
             else:
                 self._salto_prev = T
             return True
@@ -2272,7 +2275,7 @@ class App:
             if self.n_desencaje == 4:
                 log("Seguimiento: el fondo no encaja con lo que se ve (%.1f cm) y no se puede corregir solo. Calibra el volante "
                     "otra vez y haz el escaneo guiado." % (d0 * 100))
-                if self.panel: self.panel.estado.set("El volante parece descolocado: calibralo otra vez y haz el escaneo guiado.")
+                if self.panel: self.panel.estado.set(tr("El volante parece descolocado: calibralo otra vez y haz el escaneo guiado."))
             return True
         self.n_desencaje = 0
         return False
@@ -2361,7 +2364,7 @@ class App:
             self.fondo_medible = None
         self._guardar_fondo(clave)
         log("Fondo medido: %d puntos por detras del volante. Sigue aprendiendo solo si 'El fondo aprende solo' esta marcado." % len(self.fondo_local))
-        if self.panel: self.panel.estado.set("Fondo medido: lo que hay detras del volante ya no se vera. Pulsa 'Guardar ajustes'.")
+        if self.panel: self.panel.estado.set(tr("Fondo medido: lo que hay detras del volante ya no se vera. Pulsa 'Guardar ajustes'."))
         self.t_ver_plano = time.time() + 4.0                  # en las gafas: 4 s viendo en rojo lo que se oculta
         if not self.aj.get("fondo_aprender", True):
             try:
@@ -2384,7 +2387,7 @@ class App:
             lin.append((C + r * k - u * 0.25, C + r * k + u * 0.25))
         for k in np.linspace(-0.25, 0.25, 6):
             lin.append((C - r * 0.30 + u * k, C + r * 0.30 + u * k))
-        texto_ = ["LIMITE: %.0f cm por detras del aro" % (cm * 100), "en rojo lo que se oculta"]
+        texto_ = [tr("LIMITE: %.0f cm por detras del aro") % (cm * 100), tr("en rojo lo que se oculta")]
         for i in (0, 1):
             ci = i if aj["mono"] == 0 else aj["mono"] - 1
             x0 = (OW if aj["intercambiar"] else 0) if i == 0 else (0 if aj["intercambiar"] else OW)
@@ -2450,20 +2453,20 @@ class App:
                     and float(np.degrees(np.arccos(np.clip(F @ F[-1], -1.0, 1.0))).max()) < grados)
         motivo = None
         if not self._gafas_puestas():
-            motivo = "el sensor de las gafas dice que no estan puestas"
+            motivo = tr("el sensor de las gafas dice que no estan puestas")
         elif quieta(8.0, 2.0, 0.3):
-            motivo = "llevan 8 s sin moverse nada"
+            motivo = tr("llevan 8 s sin moverse nada")
         elif H is not None:
             raro = None
             V = getattr(self, "V_mundo", None)
             if V is not None:
                 d = H[:3, 3] - V[:3, 3]
                 if np.linalg.norm(d) < 0.18:
-                    raro = "estan pegadas al volante"
+                    raro = tr("estan pegadas al volante")
                 elif d[1] < -0.05:
-                    raro = "estan por debajo del volante"
+                    raro = tr("estan por debajo del volante")
             if raro is None and H[1, 1] < 0.5:                 # el 'arriba' de las gafas inclinado mas de 60 grados
-                raro = "estan muy inclinadas"
+                raro = tr("estan muy inclinadas")
             # 3 s totalmente quietas: con 1,5 s y 5 mm saltaba conduciendo con la cabeza quieta (prueba 05/12 13:19)
             if raro and quieta(3.0, 2.0, 0.3):
                 motivo = raro
@@ -2676,10 +2679,10 @@ class App:
         if getattr(self, "dibujando", False):
             return
         if not self.aj.get("vol3d"):
-            if self.panel: self.panel.estado.set("Para pintar el fondo, primero calibra el volante con las gafas.")
+            if self.panel: self.panel.estado.set(tr("Para pintar el fondo, primero calibra el volante con las gafas."))
             return
         self.dibujando = True
-        nombre = "Pintar lo que se queda"
+        nombre = tr("Pintar lo que se queda")
         P0 = self._pinta()
         oc = np.zeros((PINTA_N, PINTA_N), np.uint8) if P0 is None else P0["oc"].copy()
         mo = np.zeros((PINTA_N, PINTA_N), np.uint8) if P0 is None else P0["mo"].copy()
@@ -2745,7 +2748,7 @@ class App:
                            100 * float(np.linalg.norm(V[:3, 3] - fotos[-1][1][:3, 3]))))
                 if est["foto"] is None:
                     img = np.zeros((HV, WV, 3), np.uint8)
-                    cv2.putText(img, "Haciendo la foto: ponte las gafas y mira al volante (%d de 8)..." % (len(fotos or [])),
+                    cv2.putText(img, tr("Haciendo la foto: ponte las gafas y mira al volante (%d de 8)...") % (len(fotos or [])),
                                 (20, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 1, cv2.LINE_AA)
                 else:
                     f_ = est["foto"] if est["brillo"] == 0 else cv2.LUT(est["foto"], LUT_BRILLO[est["brillo"]])
@@ -2765,22 +2768,22 @@ class App:
                         for x_ in range(0, W_, 24):
                             cv2.line(img, (x_, yc), (min(W_ - 1, x_ + 12), yc), (0, 220, 255), 2, cv2.LINE_AA)
                             cv2.line(img, (x_, yr), (min(W_ - 1, x_ + 6), yr), (0, 220, 255), 1, cv2.LINE_AA)
-                        for t_, c_ in (("Debajo de esta linea solo se oculta lo que pintes en rojo", (0, 0, 0)),
-                                       ("Debajo de esta linea solo se oculta lo que pintes en rojo", (0, 220, 255))):
+                        for t_, c_ in ((tr("Debajo de esta linea solo se oculta lo que pintes en rojo"), (0, 0, 0)),
+                                       (tr("Debajo de esta linea solo se oculta lo que pintes en rojo"), (0, 220, 255))):
                             cv2.putText(img, t_, (10, yc + 22), cv2.FONT_HERSHEY_SIMPLEX, 0.55, c_, 3 if c_ == (0, 0, 0) else 1, cv2.LINE_AA)
                     if est.get("vacia"):
-                        for t_, c_, g_ in (("La foto no ve el volante: la app no sabe bien donde esta.", (0, 0, 0), 3),
-                                           ("La foto no ve el volante: la app no sabe bien donde esta.", (0, 220, 255), 1),
-                                           ("Cierra (Esc), calibra el volante con las gafas y vuelve a pintar.", (0, 0, 0), 3),
-                                           ("Cierra (Esc), calibra el volante con las gafas y vuelve a pintar.", (0, 220, 255), 1)):
+                        for t_, c_, g_ in ((tr("La foto no ve el volante: la app no sabe bien donde esta."), (0, 0, 0), 3),
+                                           (tr("La foto no ve el volante: la app no sabe bien donde esta."), (0, 220, 255), 1),
+                                           (tr("Cierra (Esc), calibra el volante con las gafas y vuelve a pintar."), (0, 0, 0), 3),
+                                           (tr("Cierra (Esc), calibra el volante con las gafas y vuelve a pintar."), (0, 220, 255), 1)):
                             cv2.putText(img, t_, (20, 120 if "foto" in t_ else 150), cv2.FONT_HERSHEY_SIMPLEX, 0.7, c_, g_, cv2.LINE_AA)
                     if est["raton"] is not None:
                         rr = int(max(2, est["cm"] / 100.0 / PINTA_L * NV * Z))   # radio del pincel en pantalla
                         cv2.circle(img, est["raton"], rr, (0, 0, 255) if est["herr"] == 1 else (0, 255, 0), 1, cv2.LINE_AA)
-                herr = "ES FONDO (rojo, se oculta siempre)" if est["herr"] == 1 else "SE QUEDA (verde, se ve siempre)"
-                txt = ["Pincel: %s   tamano %.1f cm   (lo no pintado: segun el fondo aprendido)" % (herr, est["cm"]),
-                       "Clic izq = pintar   Clic der = borrar   2 = se queda   1 = es fondo   +/- = tamano",
-                       "F = foto nueva   B = brillo   C = borrar todo   G = guardar y salir   Esc = cancelar"]
+                herr = tr("ES FONDO (rojo, se oculta siempre)") if est["herr"] == 1 else tr("SE QUEDA (verde, se ve siempre)")
+                txt = [tr("Pincel: %s   tamano %.1f cm   (lo no pintado: segun el fondo aprendido)") % (herr, est["cm"]),
+                       tr("Clic izq = pintar   Clic der = borrar   2 = se queda   1 = es fondo   +/- = tamano"),
+                       tr("F = foto nueva   B = brillo   C = borrar todo   G = guardar y salir   Esc = cancelar")]
                 for k, t in enumerate(txt):
                     cv2.putText(img, t, (8, 20 + 20 * k), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 3, cv2.LINE_AA)
                     cv2.putText(img, t, (8, 20 + 20 * k), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
@@ -2817,7 +2820,7 @@ class App:
             except Exception as e:
                 log("Fondo pintado: no se pudo guardar (%r)." % (e,))
             log("Fondo pintado guardado (%.0f %% es fondo, %.0f %% se queda)." % (100 * (oc > 127).mean(), 100 * (mo > 127).mean()))
-            if self.panel: self.panel.estado.set("Fondo pintado guardado.")
+            if self.panel: self.panel.estado.set(tr("Fondo pintado guardado."))
 
     def _mascara_fondo(self, A, Wp, Hp, centro, ci, hasta=None):
         """Mascara (0-255) de lo que se oculta vista desde la camara ci: donde caen los puntos fijos del fondo y, ademas,
@@ -3247,7 +3250,7 @@ class App:
         if ruta:
             self.aj["vol_modelo_ruta"] = ruta; self.aj["vol_modelo"] = True; self.vol_obj = None
             log("Volante 3D: modelo elegido:", ruta)
-            if self.panel: self.panel.refrescar(); self.panel.estado.set("Cargando el volante 3D...")
+            if self.panel: self.panel.refrescar(); self.panel.estado.set(tr("Cargando el volante 3D..."))
 
     def _modelo_listo(self, aj):
         """True si el volante 3D esta cargado en la grafica y se puede dibujar."""
@@ -3263,7 +3266,7 @@ class App:
                 if not getattr(self, "aviso_sin_modelo", False):
                     self.aviso_sin_modelo = True
                     log("Volante 3D: no hay ningun .glb en la carpeta. Usa 'Elegir modelo...'.")
-                    if self.panel: self.panel.estado.set("No encuentro ningun modelo .glb: pulsa 'Elegir modelo...'.")
+                    if self.panel: self.panel.estado.set(tr("No encuentro ningun modelo .glb: pulsa 'Elegir modelo...'."))
                 return False
         obj = getattr(self, "vol_obj", None)
         if obj is None or obj.ruta != ruta:
@@ -3274,7 +3277,7 @@ class App:
         if not obj.subido and obj.datos is not None:
             try:
                 obj.subir(self._gl())
-                if self.panel: self.panel.estado.set("Volante 3D listo.")
+                if self.panel: self.panel.estado.set(tr("Volante 3D listo."))
             except Exception as e:
                 self.gl_fallo = True
                 log("Volante 3D: la tarjeta grafica no pudo dibujarlo (%r). Sigo con la imagen del volante." % (e,))
@@ -3344,7 +3347,7 @@ class App:
             except Exception:
                 self.gpu_fallo = True
                 log("Imagen: la tarjeta grafica fallo; sigo con el procesador:", traceback.format_exc().replace("\n", " | ")[:1500])
-                if self.panel: self.panel.estado.set("La tarjeta grafica no pudo procesar la imagen: sigo con el procesador.")
+                if self.panel: self.panel.estado.set(tr("La tarjeta grafica no pudo procesar la imagen: sigo con el procesador."))
         return self.rend.componer(frame, aj, self.region, M, masc)
 
     def _tiempo(self, clave, t_ini):
@@ -3402,7 +3405,7 @@ class App:
         if getattr(self, "dibujando", False):
             return
         self.dibujando = True; self.rend.completa = True
-        nombre = "Dibujar recorte"; E = 960.0 / OW
+        nombre = tr("Dibujar recorte"); E = 960.0 / OW
         zonas = [[tuple(p) for p in z] for z in self.aj.get("poligonos", [])]
         actual = []; raton = {"p": None}
         def cb(ev, x, y, fl, par):
@@ -3474,7 +3477,7 @@ class App:
 
     def guardar(self):
         log("Ajustes guardados:", guardar_ajustes(self.aj)); self.hud_hasta = time.time() + 2.5
-        if self.panel: self.panel.estado.set("Ajustes guardados.")
+        if self.panel: self.panel.estado.set(tr("Ajustes guardados."))
 
     def reset(self):
         self.aj.clear(); self.aj.update(DEFECTO); self.hud_hasta = time.time() + 2.5
@@ -3540,7 +3543,7 @@ class App:
             if bool(aj.get("vol_modelo")) != bool(self.prev.get("vol_modelo")):
                 log("Volante 3D: %s." % ("activado" if aj.get("vol_modelo") else "desactivado"))
                 if aj.get("vol_modelo") and self.panel:
-                    self.panel.estado.set("Cargando el volante 3D (unos segundos)...")
+                    self.panel.estado.set(tr("Cargando el volante 3D (unos segundos)..."))
             self.hud_hasta = t0 + 2.5; self.prev = dict(aj)
             if self.panel: self.panel.refrescar()
         M = A = None; H_img = None
@@ -3563,14 +3566,14 @@ class App:
                 if not getattr(self, "aviso_fijar_espera", False):
                     self.aviso_fijar_espera = True
                     log("Fijar: espero a que te pongas las gafas (si se fija con ellas en la mesa, todo sale descolocado).")
-                    if self.panel: self.panel.estado.set("Ponte las gafas: la imagen se fija al ponertelas.")
+                    if self.panel: self.panel.estado.set(tr("Ponte las gafas: la imagen se fija al ponertelas."))
             elif ok and (self.H_fix is None or recup or self.pedir_fijar):
                 self.t_fijado = t0
                 if recup:
                     self.V_mundo = None                      # tras perder el seguimiento el mundo puede haber cambiado
                 self.H_fix = H.copy()
                 log("Volante FIJADO en el cockpit (%s)." % ("tras perder el seguimiento" if recup else "a peticion" if self.pedir_fijar else "al arrancar"))
-                if self.panel and self.pedir_fijar: self.panel.estado.set("Imagen fijada en el cockpit.")
+                if self.panel and self.pedir_fijar: self.panel.estado.set(tr("Imagen fijada en el cockpit."))
                 self.hud_hasta = t0 + 2.5
             self.pedir_fijar = False
             if self.H_fix is not None and H is not None:
@@ -3652,11 +3655,11 @@ class App:
             if t0 - getattr(self, "t_midiendo", -9.0) < 0.5:      # aviso dentro de las gafas mientras se mide el fondo
                 e = getattr(self, "escaneo", None)
                 if e:
-                    lin = ["ESCANEO DEL FONDO: PASO %d DE %d" % (e["paso"] + 1, len(self.PASOS_ESCANEO)),
-                           self.PASOS_ESCANEO[e["paso"]], "Manos fuera del volante"]
+                    lin = [tr("ESCANEO DEL FONDO: PASO %d DE %d") % (e["paso"] + 1, len(self.PASOS_ESCANEO)),
+                           self.PASOS_ESCANEO[e["paso"]], tr("Manos fuera del volante")]
                 else:
-                    lin = ["MIDIENDO EL FONDO (%d de %d)" % (len(getattr(self, "fondo_medidas", [])), self.MEDIDAS_FONDO),
-                           "Quita las manos y mira al volante"]
+                    lin = [tr("MIDIENDO EL FONDO (%d de %d)") % (len(getattr(self, "fondo_medidas", [])), self.MEDIDAS_FONDO),
+                           tr("Quita las manos y mira al volante")]
                 for i in (0, 1):
                     texto(out[:, i * OW:(i + 1) * OW], 0, lin, y=90, color=(255, 220, 60, 255))
             if t0 < getattr(self, "t_ver_plano", 0.0) and masc is not None:
@@ -3898,14 +3901,14 @@ def ejecutar():
     except Exception as e:
         log("ERROR abriendo las camaras / SteamVR:", repr(e))
         log("Comprueba que SteamVR esta abierto, que Rectus esta cerrado y que las camaras estan activadas en SteamVR.")
-        aviso("No se pudo arrancar VR Real Hands.\n\nComprueba que SteamVR esta abierto, que Rectus esta cerrado "
-              "y que las camaras estan activadas en SteamVR.\n\nDetalle: %r" % (e,))
+        aviso(tr("No se pudo arrancar VR Real Hands.\n\nComprueba que SteamVR esta abierto, que Rectus esta cerrado "
+              "y que las camaras estan activadas en SteamVR.\n\nDetalle: %r") % (e,))
         return
     try:
         app.correr()
     except Exception:
         log("ERROR:", traceback.format_exc())
-        aviso("VR Real Hands se ha cerrado por un error. Los detalles estan en diagnostico.txt.")
+        aviso(tr("VR Real Hands se ha cerrado por un error. Los detalles estan en diagnostico.txt."))
 
 def lector_volante_aqui():
     """Modo lector del volante (lo usa el .exe: se lanza a si mismo con --lector-volante)."""
@@ -3917,7 +3920,7 @@ def lector_volante_aqui():
     try:
         lector_volante.main()
     except Exception:
-        lector_volante.salida("LOG", "ERROR en el lector del volante: " + traceback.format_exc().replace("\n", " | "))
+        lector_volante.salida("LOG", tr("ERROR en el lector del volante: ") + traceback.format_exc().replace("\n", " | "))
 
 def comprobar():
     """--comprobar: carga todas las piezas (sin abrir SteamVR) y lo apunta en diagnostico.txt. Codigo 0 = todo bien."""
@@ -3936,12 +3939,12 @@ def comprobar():
         import glfw
         if not glfw.init(): raise RuntimeError("glfw.init")
         glfw.terminate()
-    paso("OpenCV", lambda: cv2.__version__)
-    paso("MediaPipe (deteccion de manos)", mp_)
-    paso("Fondo (scipy)", lambda: __import__("fondo") and __import__("scipy.optimize") and None)
-    paso("OpenVR", lambda: __import__("openvr") and None)
-    paso("OpenGL (volante 3D)", gl_)
-    paso("Volante 3D", lambda: __import__("volante3d") and __import__("gl3d") and None)
+    paso(tr("OpenCV"), lambda: cv2.__version__)
+    paso(tr("MediaPipe (deteccion de manos)"), mp_)
+    paso(tr("Fondo (scipy)"), lambda: __import__("fondo") and __import__("scipy.optimize") and None)
+    paso(tr("OpenVR"), lambda: __import__("openvr") and None)
+    paso(tr("OpenGL (volante 3D)"), gl_)
+    paso(tr("Volante 3D"), lambda: __import__("volante3d") and __import__("gl3d") and None)
     log("Comprobar: %s" % ("TODO BIEN" if not fallos else "FALLAN: " + ", ".join(fallos)))
     return 0 if not fallos else 1
 

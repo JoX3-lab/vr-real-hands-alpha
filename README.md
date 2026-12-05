@@ -1,6 +1,10 @@
 # VR Real Hands
 
-Ve tus manos y tu volante reales dentro de la realidad virtual en simuladores de carreras, usando las cámaras frontales de tu visor (pensado para visores Windows Mixed Reality y otros con cámaras en blanco y negro, mediante SteamVR).
+*[Read in English](README.en.md)*
+
+Ve tus manos y tu volante reales dentro de la realidad virtual en simuladores de carreras, usando las cámaras frontales de tu visor Funciona con visores con cámaras en blanco y negro, incluidos los Windows Mixed Reality antiguos (con el driver Oasis), y con cualquier otro cuyas cámaras se vean en SteamVR.
+
+La app está en **español e inglés** (sigue el idioma de Windows; se cambia en *Avanzado > Idioma / Language* y se aplica al reabrir).
 
 **Estado:** primera alfa pública. Funciona, pero sigue en desarrollo: puede tener fallos.
 
@@ -37,6 +41,7 @@ Más detalles y avisos de seguridad en [LEEME.txt](LEEME.txt). Si algo falla, el
 | `fondo.py` | Estéreo de las dos cámaras para medir el fondo una vez. |
 | `fondo_aprende.py` | El fondo sigue aprendiendo mientras usas la app. |
 | `gpu_imagen.py` | Procesado de la imagen con la tarjeta gráfica. |
+| `idioma.py` | Textos en inglés (la app se escribe en español y se traduce aquí). |
 | `base.py` | Registro, lectura de la cámara y geometría de las cámaras. |
 | `gl3d.py`, `volante3d.py` | Dibujo del volante 3D (`.glb`) con OpenGL. |
 | `lector_volante.py` | Lectura de botones y eje del volante (Raw Input, solo escucha). |
