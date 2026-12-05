@@ -2,6 +2,8 @@
 
 *[Read in English](README.en.md)*
 
+**⬇️ [Descargar la última versión (Windows, .zip)](https://github.com/JoX3-lab/vr-real-hands-alpha/releases/latest)**
+
 Ve tus manos y tu volante reales dentro de la realidad virtual en simuladores de carreras, usando las cámaras frontales de tu visor Funciona con visores con cámaras en blanco y negro, incluidos los Windows Mixed Reality antiguos (con el driver Oasis), y con cualquier otro cuyas cámaras se vean en SteamVR.
 
 La app está en **español e inglés** (sigue el idioma de Windows; se cambia en *Avanzado > Idioma / Language* y se aplica al reabrir).

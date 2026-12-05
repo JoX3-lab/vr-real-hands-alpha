@@ -2,6 +2,8 @@
 
 *[Leer en español](README.md)*
 
+**⬇️ [Download the latest version (Windows, .zip)](https://github.com/JoX3-lab/vr-real-hands-alpha/releases/latest)**
+
 See your real hands and wheel inside VR while sim racing, using your headset's front cameras. Built for headsets with black-and-white tracking cameras — including older Windows Mixed Reality headsets (with the Oasis driver) — and any other headset whose cameras are available in SteamVR.
 
 **Status:** first public alpha. It works, but it is still in development and may have bugs.
