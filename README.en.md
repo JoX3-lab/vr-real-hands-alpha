@@ -51,6 +51,12 @@ Everything is logged to `diagnostico.txt` in the same folder; it helps to troubl
 
 Python 3.11 with `numpy<2`, `mediapipe==0.10.14`, `opencv-contrib-python`, `openvr`, `scipy`, `glfw`, `PyOpenGL` (and `pyinstaller` to package with `EMPAQUETAR.bat`). Interface texts live in `idioma.py`.
 
+## Live streams
+
+I test the app live while sim racing. Drop by to see it in action, ask questions or share ideas:
+
+📺 [Twitch](https://www.twitch.tv/jox3) · [YouTube](https://www.youtube.com/channel/UCfFFCDoodHKFVwoSWy1ccnA) · [Kick](https://kick.com/jox3)
+
 ## License
 
 © 2026 JoX3-lab. Released under the [PolyForm Noncommercial 1.0.0](LICENSE.md) license: you may use, test and modify it **for noncommercial purposes**. Any commercial use (selling it, including it in a paid product or service, etc.) requires written permission from the author.

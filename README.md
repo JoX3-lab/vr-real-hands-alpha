@@ -52,6 +52,12 @@ Más detalles y avisos de seguridad en [LEEME.txt](LEEME.txt). Si algo falla, el
 
 Los ajustes, la calibración, el fondo medido y el registro son de cada PC (ver `.gitignore`). Los modelos 3D de terceros no se incluyen.
 
+## Directos
+
+Hago pruebas de la app en directo mientras corro en simuladores. Si quieres verla funcionando, preguntar o dar ideas, pásate:
+
+📺 [Twitch](https://www.twitch.tv/jox3) · [YouTube](https://www.youtube.com/channel/UCfFFCDoodHKFVwoSWy1ccnA) · [Kick](https://kick.com/jox3)
+
 ## Licencia
 
 © 2026 JoX3-lab. Publicado con la licencia [PolyForm Noncommercial 1.0.0](LICENSE.md): puedes usarlo, probarlo y modificarlo **sin fines comerciales**. Cualquier uso comercial (venderlo, incluirlo en un producto o servicio de pago, etc.) necesita permiso por escrito del autor.
