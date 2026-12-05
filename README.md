@@ -1,0 +1,50 @@
+# VR Real Hands
+
+Ve tus manos y tu volante reales dentro de la realidad virtual en simuladores de carreras, usando las cámaras frontales de tu visor (pensado para visores Windows Mixed Reality y otros con cámaras en blanco y negro, mediante SteamVR).
+
+**Estado:** primera alfa pública. Funciona, pero sigue en desarrollo: puede tener fallos.
+
+## Qué hace
+
+- Muestra la imagen de las cámaras del visor como una capa de SteamVR, fija en el cockpit.
+- Dos modos:
+  - **Cámara con recorte:** la imagen dentro de una zona que eliges (elipse, rectángulo o dibujada a mano).
+  - **Cámaras y volante:** solo tus manos y el volante, detectados automáticamente.
+- Calibración del volante apoyando las gafas en el aro (3 puntos).
+- Opción de ocultar todo lo que esté detrás del volante (se mide una vez con las dos cámaras). Ese fondo también se quita en la imagen que se usa para buscar las manos.
+- **Pintar el fondo a mano:** con una foto del volante, pintas en verde lo que se ve siempre y en rojo lo que se oculta siempre; lo demás lo decide el fondo aprendido.
+- Opción de usar un modelo 3D propio del volante (`.glb`), con un deslizador entre la imagen de la cámara y el modelo.
+
+## Uso (versión empaquetada)
+
+1. Descomprime la carpeta `VRRealHands` donde quieras.
+2. Abre SteamVR (con la cámara del visor activada) y cierra cualquier otro programa que use las cámaras (por ejemplo, Rectus).
+3. Abre `VRRealHands.exe`, ponte las gafas y pulsa **FIJAR IMAGEN AQUÍ**.
+
+Más detalles y avisos de seguridad en [LEEME.txt](LEEME.txt). Si algo falla, el registro está en `diagnostico.txt`.
+`VRRealHands.exe --comprobar` carga todas las piezas sin abrir SteamVR y escribe el resultado en `diagnostico.txt`.
+
+## Desarrollo
+
+- Python 3.11 con: `numpy<2`, `mediapipe==0.10.14`, `opencv-contrib-python`, `openvr`, `scipy`, `glfw`, `PyOpenGL` (y `pyinstaller` para empaquetar).
+- Ejecutar desde el código: `ABRIR_VR_REAL_HANDS.bat` (usa `..\venv`).
+- Empaquetar: `EMPAQUETAR.bat` → `dist\VRRealHands\VRRealHands.exe`.
+
+| Archivo | Qué hace |
+|---|---|
+| `vrhands.py` | Programa principal: cámara, reproyección, recorte, ventana, botón, fondo, volante 3D, envío a SteamVR. |
+| `manos.py` | Detección de manos (MediaPipe) en 3D y máscaras de manos y volante. |
+| `fondo.py` | Estéreo de las dos cámaras para medir el fondo una vez. |
+| `fondo_aprende.py` | El fondo sigue aprendiendo mientras usas la app. |
+| `gpu_imagen.py` | Procesado de la imagen con la tarjeta gráfica. |
+| `base.py` | Registro, lectura de la cámara y geometría de las cámaras. |
+| `gl3d.py`, `volante3d.py` | Dibujo del volante 3D (`.glb`) con OpenGL. |
+| `lector_volante.py` | Lectura de botones y eje del volante (Raw Input, solo escucha). |
+
+## Archivos que no se suben
+
+Los ajustes, la calibración, el fondo medido y el registro son de cada PC (ver `.gitignore`). Los modelos 3D de terceros no se incluyen.
+
+## Licencia
+
+© 2026 JoX3-lab. Publicado con la licencia [PolyForm Noncommercial 1.0.0](LICENSE.md): puedes usarlo, probarlo y modificarlo **sin fines comerciales**. Cualquier uso comercial (venderlo, incluirlo en un producto o servicio de pago, etc.) necesita permiso por escrito del autor.
