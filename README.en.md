@@ -1,5 +1,7 @@
 # VR Real Hands
 
+> ⚠️ **There is a new version: [VR Real Hands 2.0](https://github.com/JoX3-lab/vr-real-hands-public/releases/latest)** (the best so far). This repository keeps the 0.1 alpha and is no longer updated.
+
 *[Leer en español](README.md)*
 
 **⬇️ [Download the latest version (Windows, .zip)](https://github.com/JoX3-lab/vr-real-hands-alpha/releases/latest)**
